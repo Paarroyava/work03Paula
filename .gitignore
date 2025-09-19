@@ -1,2 +1,4 @@
+/openAI.env
+/open_ai_api_keys.env
 *.pyc
 .env

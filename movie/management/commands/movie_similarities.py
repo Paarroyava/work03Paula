@@ -14,8 +14,8 @@ class Command(BaseCommand):
         client = OpenAI(api_key=os.environ.get('openai_apikey'))
 
         # ✅ Change these titles for any movies you want to compare
-        movie1 = Movie.objects.get(title="Carmencita")
-        movie2 = Movie.objects.get(title="Pauvre Pierrot")
+        movie1 = Movie.objects.get(title="The House of the Devil")
+        movie2 = Movie.objects.get(title="The Sea")
 
         def get_embedding(text):
             response = client.embeddings.create(
@@ -36,7 +36,7 @@ class Command(BaseCommand):
         self.stdout.write(f"\U0001F3AC Similaridad entre '{movie1.title}' y '{movie2.title}': {similarity:.4f}")
 
         # ✅ Optional: Compare against a prompt
-        prompt = "Carmencita"
+        prompt = "película sobre la Segunda Guerra Mundial"
         prompt_emb = get_embedding(prompt)
 
         sim_prompt_movie1 = cosine_similarity(prompt_emb, emb1)

@@ -1,17 +1,16 @@
 import matplotlib.pyplot as plt
 import matplotlib
 import io
+import numpy as np
+import os
+from openai import OpenAI
+from dotenv import load_dotenv
 import urllib, base64
 
 from django.shortcuts import render
 from django.http import HttpResponse
 
 from .models import Movie
-
-import numpy as np
-import os
-from openai import OpenAI
-from dotenv import load_dotenv
 
 # --- Función para calcular la similitud de coseno ---
 def cosine_similarity(a, b):

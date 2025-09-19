@@ -50,12 +50,11 @@ class Command(BaseCommand):
         prompt = f"Movie poster of {movie_title}"
 
         # ✅ Generate image with OpenAI
-        # ✅ Código corregido usando DALL-E 3
         response = client.images.generate(
             model="dall-e-3",
             prompt=prompt,
-            size="1024x1024",     # DALL-E 3 requiere tamaños de 1024x1024, 1792x1024, o 1024x1792
-            quality="standard",   # Ahora este parámetro es válido
+            size="1024x1024",
+            quality="standard",
             n=1,
         )
         image_url = response.data[0].url

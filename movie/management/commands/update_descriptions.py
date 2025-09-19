@@ -8,21 +8,13 @@ class Command(BaseCommand):
     help = "Update movie descriptions using OpenAI API"
 
     def handle(self, *args, **kwargs):
-        # ✅ Load environment variables from the .env file in the project root
+        # ✅ Load environment variables from the .env file
         load_dotenv()
 
-        # ✅ Get the API key from environment variables
-        api_key = os.environ.get('openai_apikey')
-
-        # ✅ Add a check to ensure the API key was loaded successfully
-        if not api_key:
-            self.stderr.write(self.style.ERROR(
-                "OpenAI API key not found. Make sure it's set in your 'openAI.env' file as 'openai_apikey'."
-            ))
-            return
-
         # ✅ Initialize the OpenAI client with the API key
-        client = OpenAI(api_key=api_key)
+        client = OpenAI(
+            api_key=os.environ.get('openai_apikey'),
+        )
 
         # ✅ Helper function to send prompt and get completion from OpenAI
         def get_completion(prompt, model="gpt-3.5-turbo"):
@@ -30,11 +22,11 @@ class Command(BaseCommand):
             response = client.chat.completions.create(
                 model=model,
                 messages=messages,
-                temperature=0,  # For deterministic, consistent responses
+                temperature=0,  # No creativity, deterministic response
             )
             return response.choices[0].message.content.strip()
 
-        # ✅ Instruction to guide the AI response
+        # ✅ Instruction to guide the AI response (clear, concise, with genre info)
         instruction = (
             "Vas a actuar como un aficionado del cine que sabe describir de forma clara, "
             "concisa y precisa cualquier película en menos de 200 palabras. La descripción "
@@ -44,37 +36,36 @@ class Command(BaseCommand):
 
         # ✅ Fetch all movies from the database
         movies = Movie.objects.all()
-        if not movies.exists():
-            self.stdout.write(self.style.WARNING("No movies found in the database."))
-            return
-            
-        self.stdout.write(f"Found {movies.count()} movies to process.")
+        self.stdout.write(f"Found {movies.count()} movies")
 
         # ✅ Process each movie
         for movie in movies:
             self.stdout.write(f"Processing: {movie.title}")
             try:
-                # ✅ Construct the prompt
+                # ✅ Construct the prompt combining the instruction and the current description
                 prompt = (
                     f"{instruction} "
                     f"Vas a actualizar la descripción '{movie.description}' de la película '{movie.title}'."
                 )
 
+                # ✅ Optional: Log current movie data
+                print(f"Title: {movie.title}")
+                print(f"Original Description: {movie.description}")
+
                 # ✅ Get the new description from the AI
                 updated_description = get_completion(prompt)
+
+                # ✅ Optional: Log AI response
+                print(f"Updated Description: {updated_description}")
 
                 # ✅ Save the new description to the database
                 movie.description = updated_description
                 movie.save()
 
-                self.stdout.write(self.style.SUCCESS(f"Successfully updated: {movie.title}"))
+                self.stdout.write(self.style.SUCCESS(f"Updated: {movie.title}"))
 
             except Exception as e:
-                self.stderr.write(self.style.ERROR(f"Failed to update {movie.title}: {str(e)}"))
-            
-            # ✅ The break statement will stop the command after processing one movie.
-            self.stdout.write(self.style.WARNING("Stopping after one movie due to 'break' statement."))
-            break
-        
-        self.stdout.write(self.style.SUCCESS("\nFinished processing."))
+                self.stderr.write(f"Failed for {movie.title}: {str(e)}")
 
+            # ✅ Remove the break to process all movies
+            break  # Remove or comment this line to process all movies
